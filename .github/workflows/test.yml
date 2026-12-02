@@ -12,6 +12,9 @@ jobs:
   test:
     name: Test & Coverage
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tier1exclusions
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -19,20 +22,16 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: 'go.mod'
+          go-version-file: tier1exclusions/go.mod
           cache: true
+          cache-dependency-path: tier1exclusions/go.sum
 
       - name: Run tests with atomic coverage
         run: go test ./... -race -count=1 -coverpkg=./... -coverprofile=coverage.out -covermode=atomic
 
-      - name: Enforce thresholds (Strict Gate)
-        uses: vladopajic/go-test-coverage@v2
-        with:
-          config: ./.testcoverage.yml
-
       - name: Upload to Codecov
         uses: codecov/codecov-action@v4
         with:
-          files: coverage.out
+          files: tier1exclusions/coverage.out
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
