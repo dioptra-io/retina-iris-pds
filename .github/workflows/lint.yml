@@ -1,0 +1,38 @@
+name: Lint
+
+on:
+  push:
+    branches: [main, dev, 'research', 'research/**']
+  pull_request:
+    branches:
+      - main
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  golang:
+    name: Go Linting Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tier1exclusions/go.mod
+          cache: false
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.12.2
+          working-directory: tier1exclusions
+
+  shell:
+    name: Shell Linting Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shellcheck
+        run: |
+          shellcheck --version
+          shellcheck -x --source-path=SCRIPTDIR --severity=warning \
+            pipeline/*.sh cron/*.sh
